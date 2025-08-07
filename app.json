@@ -1,6 +1,20 @@
 {
   "expo": {
     "name": "BarkApp",
+    "fonts": [
+      {
+        "asset": "./assets/fonts/PlusJakartaSans-Regular.ttf",
+        "family": "PlusJakartaSans-Regular"
+      },
+      {
+        "asset": "./assets/fonts/PlusJakartaSans-Medium.ttf",
+        "family": "PlusJakartaSans-Medium"
+      },
+      {
+        "asset": "./assets/fonts/PlusJakartaSans-Bold.ttf",
+        "family": "PlusJakartaSans-Bold"
+      }
+    ],
     "slug": "BarkApp",
     "version": "1.0.0",
     "orientation": "portrait",

@@ -1,75 +1,154 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+// ============================================
+// FEED SCREEN (HOME)
+// ============================================
+// app/(tabs)/index.tsx
+import { useRouter } from 'expo-router';
+import React from 'react';
+import {
+    FlatList,
+    Image,
+    ListRenderItemInfo,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
+} from 'react-native';
+import { SafeScreen } from '../../components/SafeScreen';
+import { spacing, typography } from '../../constants/AppStyles';
+import { Colors } from '../../constants/Colors';
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+interface Post {
+  id: string;
+  user: string;
+  time: string;
+  content: string;
+  image: string;
+  likes: number;
+  comments: number;
+  shares: number;
+}
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
+export default function FeedScreen() {
+  const router = useRouter();
+
+  const posts = [
+    {
+      id: '1',
+      user: 'Sophie Bennett',
+      time: '2d',
+      content: 'Enjoying a sunny afternoon at the park with my furry friend! #dogpark #goldenretriever #playtime',
+      image: 'https://via.placeholder.com/400x300',
+      likes: 23,
+      comments: 12,
+      shares: 3,
+    },
+    {
+      id: '2',
+      user: 'Mike Johnson',
+      time: '5h',
+      content: 'Looking for playdate buddies this weekend! My pup loves to play fetch 🎾',
+      image: 'https://via.placeholder.com/400x300',
+      likes: 45,
+      comments: 8,
+      shares: 2,
+    },
+  ];
+
+  const renderPost = ({ item }: ListRenderItemInfo<Post>) => (
+    <View style={styles.post}>
+      <View style={styles.postHeader}>
         <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+          source={{ uri: 'https://via.placeholder.com/40' }}
+          style={styles.avatar}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        <View style={styles.postInfo}>
+          <Text style={styles.userName}>{item.user}</Text>
+          <Text style={styles.postTime}>{item.time}</Text>
+        </View>
+      </View>
+      
+      <Text style={styles.postContent}>{item.content}</Text>
+      
+      <Image source={{ uri: item.image }} style={styles.postImage} />
+      
+      <View style={styles.postActions}>
+        <TouchableOpacity style={styles.actionButton}>
+          <Text>❤️ {item.likes}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.actionButton}>
+          <Text>💬 {item.comments}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.actionButton}>
+          <Text>↗️ {item.shares}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
+  return (
+    <SafeScreen style={styles.container}>
+      <FlatList
+        data={posts}
+        renderItem={renderPost}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.feedContainer}
+      />
+    </SafeScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  feedContainer: {
+    paddingTop: 12,
+  },
+  post: {
+    backgroundColor: Colors.surface,
+    marginBottom: spacing.xs,
+    overflow: 'hidden',
+  },
+  postHeader: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    padding: spacing.md,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    marginRight: spacing.sm,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  postInfo: {
+    flex: 1,
+  },
+  userName: {
+    ...typography.cardTitle,
+    color: Colors.text.primary,
+  },
+  postTime: {
+    ...typography.caption,
+    color: Colors.text.secondary,
+  },
+  postContent: {
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.sm,
+    ...typography.body,
+    lineHeight: 20,
+    color: Colors.text.primary,
+  },
+  postImage: {
+    width: '100%',
+    height: 200,
+  },
+  postActions: {
+    flexDirection: 'row',
+    padding: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+  },
+  actionButton: {
+    marginRight: spacing.lg,
   },
 });
